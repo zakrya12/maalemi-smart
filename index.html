@@ -474,6 +474,7 @@ document.addEventListener('change',e=>{const a=e.target.closest('[data-act]');a&
  },{passive:true});
  document.addEventListener('touchcancel',()=>{start=null},{passive:true});
 })();
+window.addEventListener('ms-sync-error',e=>toast('تعذرت مزامنة البيانات السحابية: '+String(e.detail||'تحقق من إعدادات Firestore'),'err'));
 window.addEventListener('error',()=>toast('حدث خطأ غير متوقع','err'));
 draw();
 </script>
@@ -519,7 +520,7 @@ function queueWrite(){
     const payload={ownerUid:activeUid,schemaVersion:1,state:pickState(S),updatedAt:serverTimestamp()};
     if(JSON.stringify(payload.state).length>750000){console.warn('Firestore sync skipped: state is too large');return}
     writeChain=writeChain.then(()=>setDoc(doc(db,'users',activeUid,'appData','main'),payload))
-      .catch(e=>console.warn('Firestore sync write failed',e));
+      .catch(e=>{console.warn('Firestore sync write failed',e);window.dispatchEvent(new CustomEvent('ms-sync-error',{detail:e.message}));});
   },700);
 }
 window.addEventListener('ms-local-save',queueWrite);
@@ -558,7 +559,7 @@ onAuthStateChanged(auth,async user=>{
       // Ignore our own acknowledgement when the local state already matches.
       const S=window.__MAALEMI_STATE;
       if(JSON.stringify(pickState(S))!==JSON.stringify(cloud.state||{}))applyState(cloud.state||{},false);
-    },e=>console.warn('Firestore sync listener failed',e));
+    },e=>{console.warn('Firestore sync listener failed',e);window.dispatchEvent(new CustomEvent('ms-sync-error',{detail:e.message}));});
   }catch(e){
     ready=false;
     console.warn('Firestore sync initialization failed',e);
