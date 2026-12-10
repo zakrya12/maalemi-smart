@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - android-apk-ci
+      - redesign/home-phase-1
   pull_request:
     branches:
       - main
