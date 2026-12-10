@@ -38,7 +38,8 @@ jobs:
               attrs, source = match.group(1), match.group(2)
               if not source.strip():
                   continue
-              suffix = ".mjs" if re.search(r'\btype\s*=\s*["\\']module["\\']', attrs, re.I) else ".js"
+              normalized_attrs = attrs.replace('"', '').replace("'", "")
+              suffix = ".mjs" if re.search(r'\btype\s*=\s*module\b', normalized_attrs, re.I) else ".js"
               path = Path(f"/tmp/maalemi-inline-{index}{suffix}")
               path.write_text(source, encoding="utf-8")
               subprocess.run(["node", "--check", str(path)], check=True)
