@@ -8,6 +8,7 @@ on:
       - android-apk-ci
       - redesign/home-phase-1
       - redesign/reference-image-phase2
+      - redesign-model-1-blue-white
   pull_request:
     branches:
       - main
