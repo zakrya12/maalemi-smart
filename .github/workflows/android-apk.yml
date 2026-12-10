@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - android-apk-ci
+      - redesign/home-phase-1
   pull_request:
     branches:
       - main
@@ -45,16 +46,82 @@ jobs:
       - name: Sync Android project
         run: npx cap sync android
 
+      - name: Restore release signing key
+        id: signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Signing secrets are not all available; only the debug APK will be built."
+          else
+            if printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/maalemi-release.jks && test -s android/app/maalemi-release.jks; then
+              echo "enabled=true" >> "$GITHUB_OUTPUT"
+            else
+              rm -f android/app/maalemi-release.jks
+              echo "enabled=false" >> "$GITHUB_OUTPUT"
+              echo "Signing key could not be decoded; continuing with the debug preview APK only."
+            fi
+          fi
+
+      - name: Configure release signing
+        if: steps.signing.outputs.enabled == 'true'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("android/app/build.gradle")
+          text = path.read_text()
+          old = chr(10).join(["    buildTypes {", "        release {", "            minifyEnabled false"])
+          new = chr(10).join([
+              "    signingConfigs {",
+              "        release {",
+              "            storeFile file('maalemi-release.jks')",
+              "            storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')",
+              "            keyAlias System.getenv('ANDROID_KEY_ALIAS')",
+              "            keyPassword System.getenv('ANDROID_KEY_PASSWORD')",
+              "        }",
+              "    }",
+              "    buildTypes {",
+              "        release {",
+              "            signingConfig signingConfigs.release",
+              "            minifyEnabled false",
+          ])
+          if text.count(old) != 1:
+              raise SystemExit("Unexpected Capacitor build.gradle template; signing patch was not applied.")
+          path.write_text(text.replace(old, new, 1))
+          PY
+
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Upload APK
+      - name: Build signed release APK
+        if: steps.signing.outputs.enabled == 'true'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: maalemi-smart-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload signed release APK
+        if: steps.signing.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: maalemi-smart-signed-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
