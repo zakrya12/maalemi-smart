@@ -5,6 +5,7 @@ on:
     branches:
       - android-apk-ci
       - redesign/home-phase-1
+      - redesign/reference-image-phase2
   pull_request:
     branches:
       - main
