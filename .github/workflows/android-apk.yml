@@ -49,8 +49,11 @@ jobs:
         id: signing
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" ] || [ -z "${{ secrets.ANDROID_KEY_ALIAS }}" ] || [ -z "${{ secrets.ANDROID_KEY_PASSWORD }}" ]; then
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
             echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "Signing secrets are not all available; only the debug APK will be built."
           else
@@ -66,21 +69,8 @@ jobs:
           from pathlib import Path
           path = Path("android/app/build.gradle")
           text = path.read_text()
-          old = """    buildTypes {
-          release {
-              minifyEnabled false"""
-          new = """    signingConfigs {
-          release {
-              storeFile file("maalemi-release.jks")
-              storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
-              keyAlias System.getenv("ANDROID_KEY_ALIAS")
-              keyPassword System.getenv("ANDROID_KEY_PASSWORD")
-          }
-      }
-      buildTypes {
-          release {
-              signingConfig signingConfigs.release
-              minifyEnabled false"""
+          old = "    buildTypes {\\n        release {\\n            minifyEnabled false"
+          new = "    signingConfigs {\\n        release {\\n            storeFile file(\\"maalemi-release.jks\\")\\n            storePassword System.getenv(\\"ANDROID_KEYSTORE_PASSWORD\\")\\n            keyAlias System.getenv(\\"ANDROID_KEY_ALIAS\\")\\n            keyPassword System.getenv(\\"ANDROID_KEY_PASSWORD\\")\\n        }\\n    }\\n    buildTypes {\\n        release {\\n            signingConfig signingConfigs.release\\n            minifyEnabled false"
           if text.count(old) != 1:
               raise SystemExit("Unexpected Capacitor build.gradle template; signing patch was not applied.")
           path.write_text(text.replace(old, new, 1))
