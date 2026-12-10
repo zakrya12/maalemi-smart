@@ -193,6 +193,8 @@ html,body{min-height:100%;overscroll-behavior-y:none}
 #app{height:100vh;height:100dvh;min-height:0}
 .scr{flex:1 1 0%;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y}
 #dr aside{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#dr aside{touch-action:pan-y;overscroll-behavior:contain}
+#dr .dm{touch-action:pan-y}
 </style>
 </head><body><div id="app"></div><div id="toast"></div>
 <script>
@@ -449,6 +451,29 @@ saveProfile(){const n=val('pn').trim();if(n.length<2)return toast('أدخل ال
 function speak(t){if(!window.speechSynthesis)return toast('القراءة الصوتية غير مدعومة','err');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';speechSynthesis.speak(u)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a&&a.type!=='checkbox'){try{const r=A[a.dataset.act](a);r&&r.catch&&r.catch(()=>toast('حدث خطأ','err'))}catch(x){toast('حدث خطأ','err')}return}const g=e.target.closest('[data-go]');g&&go(g.dataset.go)});
 document.addEventListener('change',e=>{const a=e.target.closest('[data-act]');a&&a.type==='checkbox'&&A[a.dataset.act](a)});
+// Mobile drawer gestures: open from the right edge with a left swipe; close with a right swipe.
+(()=>{
+ let start=null;
+ const drawer=()=>document.getElementById('dr');
+ document.addEventListener('touchstart',e=>{
+   if(e.touches.length!==1){start=null;return}
+   const t=e.touches[0],d=drawer(),opened=!!(d&&d.classList.contains('open'));
+   const inDrawer=!!(d&&(e.target.closest('#dr aside')||e.target.closest('#dr .dm')));
+   const edge=t.clientX>=document.documentElement.clientWidth-28;
+   start=(opened&&inDrawer)||(!opened&&edge)?{x:t.clientX,y:t.clientY,opened}:null;
+ },{passive:true});
+ document.addEventListener('touchend',e=>{
+   if(!start||!e.changedTouches.length)return;
+   const t=e.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;
+   const valid=Math.abs(dx)>=58&&Math.abs(dx)>Math.abs(dy)*1.25&&Math.abs(dy)<90;
+   if(valid){
+     const d=drawer();
+     if(d){if(start.opened&&dx>0)d.classList.remove('open');else if(!start.opened&&dx<0)d.classList.add('open')}
+   }
+   start=null;
+ },{passive:true});
+ document.addEventListener('touchcancel',()=>{start=null},{passive:true});
+})();
 window.addEventListener('error',()=>toast('حدث خطأ غير متوقع','err'));
 draw();
 </script>
