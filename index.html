@@ -409,7 +409,9 @@ onAuthStateChanged(auth,async user=>{
       if(auth.currentUser?.uid!==user.uid)return;
       ready=true;
     }
+    let skipInitialSnapshot=true;
     stopSnapshot=onSnapshot(ref,ss=>{
+      if(skipInitialSnapshot){skipInitialSnapshot=false;return;}
       if(!ss.exists()||auth.currentUser?.uid!==user.uid)return;
       const cloud=ss.data();
       if(cloud.ownerUid!==user.uid||cloud.schemaVersion!==1)return;
