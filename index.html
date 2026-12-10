@@ -199,6 +199,27 @@ nav .nav-more .nav-symbol svg{animation:navMenuSpin 7s ease-in-out infinite}
 .support-form small{font-size:.68rem}.support-footer{padding:16px 8px;text-align:center;color:var(--m);font-size:.75rem}.support-footer span{color:#d8a632}
 @media(prefers-reduced-motion:reduce){nav button,.menu-toggle svg,.drawer-heading-icon,.settings-intro-mark,.support-headset,.support-orbit,.support-spark{animation:none!important;transition:none!important}}
 
+
+/* Home animated assistant card */
+.home-robot-card{position:relative;display:flex;align-items:center;gap:14px;overflow:hidden;margin:14px 0 18px;padding:14px;border:1px solid #a9d2f7;border-radius:22px;background:linear-gradient(115deg,#f8fcff,#e5f3ff 58%,#f8fcff);box-shadow:0 9px 24px #0758c918}
+.home-robot-art{position:relative;flex:0 0 104px;width:104px;height:104px;display:grid;place-items:center}
+.home-robot-face{position:relative;z-index:1;width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 5px 10px #087bd633);animation:homeRobotFloat 3s ease-in-out infinite,homeRobotGlow 2.8s ease-in-out infinite alternate;transform-origin:50% 75%}
+.home-robot-orbit{position:absolute;inset:5px;border:1px dashed #36a8e8;border-radius:50%;animation:homeRobotOrbit 12s linear infinite}
+.home-robot-spark{position:absolute;z-index:2;top:2px;right:8px;color:#e5ad32;font-size:20px;animation:homeRobotSpark 1.8s ease-in-out infinite}
+.home-robot-copy{position:relative;z-index:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.home-robot-copy small{color:#0876c9;font-size:.68rem;font-weight:800}
+.home-robot-copy b{color:#123e75;font-size:.88rem}
+.home-robot-copy p{margin:0;color:#58718f;font-size:.72rem;line-height:1.7}
+@keyframes homeRobotFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+@keyframes homeRobotGlow{from{filter:drop-shadow(0 3px 7px #087bd622)}to{filter:drop-shadow(0 5px 16px #16b9ed88)}}
+@keyframes homeRobotOrbit{to{transform:rotate(360deg)}}
+@keyframes homeRobotSpark{0%,100%{opacity:.4;transform:scale(.75) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(35deg)}}
+[data-theme="dark"] .home-robot-card{background:linear-gradient(115deg,#102a48,#173e63);border-color:#315f8b}
+[data-theme="dark"] .home-robot-copy b{color:#e5f3ff}
+[data-theme="dark"] .home-robot-copy p{color:#b7cde2}
+@media(max-width:360px){.home-robot-art{flex-basis:84px;width:84px;height:84px}.home-robot-face{width:80px;height:80px}.home-robot-card{gap:9px;padding:11px}}
+@media(prefers-reduced-motion:reduce){.home-robot-face,.home-robot-orbit,.home-robot-spark{animation:none}}
+
 </style><script>window.FIREBASE_CONFIG={apiKey:"AIzaSyB3TPU5ei142XpyEvcvGrRPOrd6ROQt-FU",authDomain:"maalemi-smart.firebaseapp.com",projectId:"maalemi-smart",storageBucket:"maalemi-smart.firebasestorage.app",messagingSenderId:"79237851379",appId:"1:79237851379:web:69ae6d57b5c928572aaf86"};/* ضع apiKey من إعدادات مشروع Firebase بين علامتي الاقتباس أعلاه */</script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js';
@@ -384,6 +405,10 @@ login:()=>({h:H('تسجيل الدخول')+`<label>البريد أو الهات�
 setup:()=>({h:H('إعداد الطالب',1)+`<label>الدولة / المنهج</label><select id="co">${Object.entries(CUR).map(([k,v])=>`<option value="${k}" ${k===S.country?'selected':''}>${v.c} — ${v.n}</option>`).join('')}</select><label>الصف</label><select id="gr">${opts(cur0().g,S.grade)}</select><label>الفصل الدراسي</label><select id="tr">${opts(cur0().t,S.term)}</select><label>المواد</label><div>${setupSubj().map(k=>`<span class="pill ${S.subj.includes(k)||!S.subj.length?'on':''}" data-act="chip" data-v="${k}">${k}</span>`).join('')}</div><button class="btn" data-act="setup">حفظ والمتابعة</button>${S.country==='YE'?'<small>ملاحظة: محتوى الدروس والأسئلة الحالي تجريبي ومشترك، ولم تُحمَّل بعد دروس الكتب اليمنية الفعلية.</small>':''}`,i:()=>{$('#co').onchange=e=>{S.country=e.target.value;S.grade='';S.term='';S.subj=[];save();draw()};$('#gr').onchange=e=>{S.grade=e.target.value;S.subj=[];save();draw()}}}),
 home:()=>({h:`<section class="ref-home-head"><div class="ref-brand">${LOGO}<b>معلّمي الذكي</b></div><div class="ref-home-actions"><button class="ic" data-go="notif" aria-label="الإشعارات">${I('bell')}</button><button class="ic menu-toggle" data-act="drawer" aria-label="فتح القائمة الرئيسية">${I('menu')}</button></div></section>
 <section class="ref-welcome"><div class="ref-welcome-copy"><small>رفيقك الدراسي الذكي</small><h1>مرحباً بك<br>${esc(S.user.name)} 👋</h1><p>معاً نحو مستقبل أفضل، تعلّم وارتقِ كل يوم.</p><b class="ref-level">⭐ المستوى الذهبي</b></div><img src="${STUD}" alt="شخصية معلّمي الذكي" loading="eager"></section>
+<section class="home-robot-card" aria-label="المساعد الذكي">
+  <div class="home-robot-art"><span class="home-robot-orbit"></span><span class="home-robot-spark">✦</span><img src="${ROBOT}" class="home-robot-face" alt="وجه روبوت معلّمي الذكي المتحرك"></div>
+  <div class="home-robot-copy"><small>مساعدك الذكي جاهز</small><b>مرحباً! أنا معلّمك الذكي 🤖</b><p>اسألني، تعلّم، واكتشف مهارات جديدة كل يوم.</p></div>
+</section>
 <section class="ref-progress card"><div><small>مستواك الحالي</small><b>إنجازك الدراسي</b></div><strong>${avg()}%</strong><div class="ref-progress-track"><i style="width:${avg()}%"></i></div><span>استمر، أنت تقترب من هدفك!</span></section>
 <div class="home-section-head"><div><h2>أدواتك التعليمية</h2><small>كل ما تحتاجه للتعلّم في مكان واحد</small></div><small>اكتشف المزيد</small></div>
 <div class="grid home-grid ref-tools">${[['camera','camera','حل بالصور','📷'],['solve','check','حل الواجبات','✏️'],['lessons','book','شرح الدروس','📚'],['quizzes','trophy','الاختبارات','🏆'],['summary','doc','تلخيص الدروس','📝'],['library','book','المواد الدراسية','📘']].map(x=>`<button class="tile" data-go="${x[0]}"><i class="ti">${x[3]}</i><span class="home-tile-label">${x[2]}</span><span class="home-tile-arrow">‹</span></button>`).join('')}</div>
