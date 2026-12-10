@@ -5,6 +5,7 @@ on:
     branches:
       - android-apk-ci
       - redesign/home-phase-1
+      - redesign/reference-image-phase2
   pull_request:
     branches:
       - main
@@ -24,6 +25,30 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      - name: Validate embedded JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import subprocess
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.finditer(r'<script([^>]*)>(.*?)</script>', html, re.S | re.I)
+          count = 0
+          for index, match in enumerate(scripts):
+              attrs, source = match.group(1), match.group(2)
+              if not source.strip():
+                  continue
+              normalized_attrs = attrs.replace('"', '').replace("'", "")
+              suffix = ".mjs" if re.search(r'\btype\s*=\s*module\b', normalized_attrs, re.I) else ".js"
+              path = Path(f"/tmp/maalemi-inline-{index}{suffix}")
+              path.write_text(source, encoding="utf-8")
+              subprocess.run(["node", "--check", str(path)], check=True)
+              count += 1
+          if count == 0:
+              raise SystemExit("No inline JavaScript blocks found.")
+          print(f"Validated syntax for {count} inline JavaScript block(s).")
+          PY
 
       - name: Set up Java
         uses: actions/setup-java@v4
