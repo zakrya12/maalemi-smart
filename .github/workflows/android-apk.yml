@@ -58,9 +58,13 @@ jobs:
             echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "Signing secrets are not all available; only the debug APK will be built."
           else
-            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/maalemi-release.jks
-            test -s android/app/maalemi-release.jks
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            if printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/maalemi-release.jks && test -s android/app/maalemi-release.jks; then
+              echo "enabled=true" >> "$GITHUB_OUTPUT"
+            else
+              rm -f android/app/maalemi-release.jks
+              echo "enabled=false" >> "$GITHUB_OUTPUT"
+              echo "Signing key could not be decoded; continuing with the debug preview APK only."
+            fi
           fi
 
       - name: Configure release signing
