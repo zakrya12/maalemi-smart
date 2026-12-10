@@ -1,0 +1,9 @@
+{
+  "appId": "com.maalemi.smart",
+  "appName": "معلمي الذكي",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}

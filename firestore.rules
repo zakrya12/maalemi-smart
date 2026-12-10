@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each authenticated user can access only their own single app-state document.
+    match /users/{uid}/appData/{documentId} {
+      allow read: if request.auth != null
+                  && request.auth.uid == uid
+                  && documentId == 'main';
+      allow create, update: if request.auth != null
+                            && request.auth.uid == uid
+                            && documentId == 'main'
+                            && request.resource.data.ownerUid == uid
+                            && request.resource.data.schemaVersion == 1
+                            && request.resource.data.keys().hasOnly([
+                              'ownerUid', 'schemaVersion', 'state', 'updatedAt'
+                            ])
+                            && request.resource.data.state is map
+                            && request.resource.data.state.keys().hasOnly([
+                              'country', 'theme', 'font', 'grade', 'term',
+                              'subj', 'hist', 'sums', 'saved', 'notif',
+                              'done', 'chats', 'ptype', 'phone'
+                            ])
+                            && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+    }
+
+    // Deny all other paths by default.
+  }
+}
