@@ -3,6 +3,7 @@ name: Build Android APK
 on:
   push:
     branches:
+      - main
       - android-apk-ci
       - redesign/home-phase-1
       - redesign/reference-image-phase2
