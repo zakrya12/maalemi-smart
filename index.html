@@ -92,6 +92,59 @@ try{
  getRedirectResult(auth).catch(e=>window.dispatchEvent(new CustomEvent('fberr',{detail:e})));
 }catch(e){console.warn('Firebase init:',e.message);window.dispatchEvent(new Event('fbfail'))}
 </script>
+
+<style id="home-redesign-phase1">
+:root{--p:#285b9e;--d:#183b68;--b:#5795df;--bg:#f3f7fc;--ok:#229b78;--c:#fff;--t:#1d2b3d;--m:#718198;--bad:#d94d59;--grad:linear-gradient(145deg,#173d70,#285b9e 58%,#5795df)}
+[data-theme=dark]{--bg:#101c2b;--c:#1a2a3d;--t:#edf4fc;--m:#a5b4c7}
+header{color:var(--t)}
+.card{border-radius:21px;box-shadow:0 7px 22px rgba(35,74,120,.07)}
+.ic{color:var(--p);box-shadow:0 3px 12px rgba(35,74,120,.09)}
+.btn{background:linear-gradient(135deg,var(--p),var(--b))}
+nav{box-shadow:0 -5px 22px rgba(35,74,120,.08)}
+nav .on{color:var(--p)}
+.home-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px 0 14px}
+.home-welcome{min-width:0}
+.home-eyebrow,.home-kicker{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.02em;color:#6b8bb2;margin-bottom:5px}
+.home-welcome h1{font-size:1.28rem;line-height:1.55;color:var(--t)}
+.home-welcome p{font-size:.82rem;color:var(--m);margin-top:2px}
+.home-tools{display:flex;gap:7px;flex-shrink:0}
+.home-tools .ic{width:42px;height:42px;background:var(--c)}
+.home-hero{padding:19px;border-radius:25px;color:#fff;background:linear-gradient(130deg,#173b69 0%,#285b9e 58%,#5795df 100%);box-shadow:0 12px 26px rgba(40,91,158,.2);margin:7px 0 22px}
+.home-hero-copy b{display:block;font-size:1.2rem;margin:1px 0 3px}
+.home-hero-copy p{font-size:.78rem;opacity:.84}
+.home-kicker{color:#c9ddf5}
+.home-ask{display:flex;align-items:center;gap:7px;margin-top:15px}
+.home-ask input{min-width:0;flex:1;margin:0;background:#fff;color:#20334a;border:1px solid rgba(255,255,255,.45);border-radius:14px;font-size:.85rem;padding:11px}
+.home-ask .ic{flex:0 0 40px;width:40px;height:42px;background:#fff;color:#285b9e;box-shadow:none}
+.home-section-head{display:flex;align-items:end;justify-content:space-between;margin:17px 2px 8px}
+.home-section-head h2{margin:0;font-size:1rem;color:var(--t)}
+.home-section-head small{font-size:.72rem;color:var(--m)}
+.home-grid{gap:10px}
+.home-grid .tile{position:relative;min-height:116px;padding:14px 10px 12px;border-radius:19px;background:var(--c);box-shadow:0 5px 18px rgba(35,74,120,.065);border:1px solid rgba(105,135,170,.10);font-size:.84rem}
+.home-grid .ti{width:48px;height:48px;border-radius:16px;margin:0 auto 9px;box-shadow:none}
+.home-tile-label{display:block;line-height:1.5}
+.home-tile-arrow{position:absolute;left:10px;top:9px;color:#9aabc0;font-size:.9rem}
+.home-progress{padding:16px;margin:18px 0}
+.home-progress-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.home-progress-head div{display:flex;flex-direction:column;gap:2px}
+.home-progress-head div small{font-size:.72rem}
+.home-progress-head div b{font-size:.92rem}
+.home-progress-head strong{font-size:1.5rem;color:var(--p)}
+.home-progress-head strong small{font-size:.8rem;color:var(--m)}
+.home-progress .pb{height:9px;background:rgba(87,149,223,.14)}
+.home-progress .pb i{background:linear-gradient(90deg,#285b9e,#55a4df)}
+.home-progress>p{font-size:.72rem;color:var(--m);margin-top:9px}
+.home-tasks{padding:9px 14px}
+.home-tasks label{display:flex!important;align-items:center;gap:10px;padding:9px 2px;margin:0!important;border-bottom:1px solid rgba(120,145,175,.13);font-size:.83rem}
+.home-tasks label:last-child{border-bottom:0}
+.home-tasks input{accent-color:var(--p);margin:0}
+.home-activity{display:flex;align-items:center;gap:8px;padding:13px 15px;margin:8px 0;font-size:.82rem}
+.home-activity span{flex:1;font-weight:700}
+.home-activity b{color:var(--ok)}
+.home-activity small{font-size:.7rem}
+.home-empty{font-size:.8rem;color:var(--m);padding:16px}
+@media(max-width:360px){.home-hero{padding:15px}.home-grid .tile{min-height:108px}.home-welcome h1{font-size:1.12rem}}
+</style>
 </head><body><div id="app"></div><div id="toast"></div>
 <script>
 'use strict';
@@ -161,12 +214,22 @@ welcome:()=>({h:`<div class="splash" style="padding:24px">${LOGO}<h1>مرحبا�
 signup:()=>({h:H('إنشاء حساب')+`<label>الاسم</label><input id="n"><label>البريد الإلكتروني</label><input id="e" type="email" dir="ltr"><label>رقم الهاتف</label><input id="ph" type="tel" dir="ltr"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="pw" type="password" dir="ltr"><label>نوع الحساب</label><select id="ty"><option>طالب</option><option>ولي أمر</option><option>معلم</option></select><label><input type="checkbox" id="tm" style="width:auto"> أوافق على الشروط وسياسة الخصوصية</label><button class="btn" data-act="signup">إنشاء الحساب</button><small>نسخة تجريبية: لا تُحفظ كلمة المرور ولا يوجد خادم حسابات بعد.</small>`}),
 login:()=>({h:H('تسجيل الدخول')+`<label>البريد أو الهاتف</label><input id="e" dir="ltr" value="${esc(localStorage.getItem('msr')||'')}"><label>كلمة المرور</label><input id="pw" type="password" dir="ltr"><label><input type="checkbox" id="rm" style="width:auto"> تذكرني</label><button class="btn" data-act="login">دخول</button><button class="btn o" data-act="forgot">نسيت كلمة المرور؟</button>`}),
 setup:()=>({h:H('إعداد الطالب',1)+`<label>الدولة / المنهج</label><select id="co">${Object.entries(CUR).map(([k,v])=>`<option value="${k}" ${k===S.country?'selected':''}>${v.c} — ${v.n}</option>`).join('')}</select><label>الصف</label><select id="gr">${opts(cur0().g,S.grade)}</select><label>الفصل الدراسي</label><select id="tr">${opts(cur0().t,S.term)}</select><label>المواد</label><div>${setupSubj().map(k=>`<span class="pill ${S.subj.includes(k)||!S.subj.length?'on':''}" data-act="chip" data-v="${k}">${k}</span>`).join('')}</div><button class="btn" data-act="setup">حفظ والمتابعة</button>${S.country==='YE'?'<small>ملاحظة: محتوى الدروس والأسئلة الحالي تجريبي ومشترك، ولم تُحمَّل بعد دروس الكتب اليمنية الفعلية.</small>':''}`,i:()=>{$('#co').onchange=e=>{S.country=e.target.value;S.grade='';S.term='';S.subj=[];save();draw()};$('#gr').onchange=e=>{S.grade=e.target.value;S.subj=[];save();draw()}}}),
-home:()=>({h:`<div class="row" style="padding:14px 0"><div><b>👋 مرحباً ${esc(S.user.name)}</b><br><small>مستعد للتعلم اليوم؟</small></div><button class="ic" data-go="search">${I('search')}</button><button class="ic" data-go="notif">${I('bell')}</button></div>
-<div class="hero"><b>اسأل أي شيء وسنجيبك</b><div class="row" style="margin-top:8px"><input id="hq" placeholder="اكتب سؤالك..."><button class="ic" data-act="homeAsk">${I('send')}</button><button class="ic" data-go="voice">${I('mic')}</button></div></div>
-<div class="grid">${[['camera','camera','تصوير الصفحات','#2878FF'],['solve','check','حل الأسئلة','#19B978'],['lessons','book','شرح الدروس','#6938EF'],['quizzes','trophy','اختبارات ذكية','#F5A524'],['summary','doc','تلخيص الدروس','#2878FF'],['library','book','المكتبة والمقررات','#321078']].map(x=>`<button class="tile" data-go="${x[0]}"><i class="ti" style="background:${x[3]}">${I(x[1],26)}</i>${x[2]}</button>`).join('')}</div>
-<div class="card"><b>مستوى الطالب ⭐ ${avg()}%</b><div class="pb" style="margin-top:8px"><i style="width:${avg()}%"></i></div></div>
-<h2>مهام اليوم</h2><div class="card">${['حل اختبار واحد','اقرأ درساً جديداً','لخّص درساً'].map((x,i)=>`<label style="display:block;margin:6px 0;color:var(--t)"><input type="checkbox" style="width:auto" ${localStorage.getItem('task'+i+new Date().toDateString())?'checked':''} data-act="task" data-v="${i}"> ${x}</label>`).join('')}</div>
-<h2>آخر الأنشطة</h2>${S.hist.slice(-3).reverse().map(x=>`<div class="card">${x.s}: ${x.pct}% <small>${x.d}</small></div>`).join('')||'<small>لا أنشطة بعد.</small>'}`}),
+home:()=>({h:`<section class="home-top">
+  <div class="home-welcome"><span class="home-eyebrow">مساحة تعلّمك</span><h1>مرحباً، ${esc(S.user.name)} 👋</h1><p>جاهز لخطوة جديدة نحو التفوق؟</p></div>
+  <div class="home-tools"><button class="ic" data-go="search" aria-label="بحث">${I('search')}</button><button class="ic" data-go="notif" aria-label="الإشعارات">${I('bell')}</button></div>
+</section>
+<section class="home-hero">
+  <div class="home-hero-copy"><span class="home-kicker">رفيقك الدراسي</span><b>اسأل معلّمي الذكي</b><p>اكتب سؤالك وسنساعدك خطوة بخطوة</p></div>
+  <div class="home-ask"><input id="hq" placeholder="اكتب سؤالك هنا..."><button class="ic" data-act="homeAsk" aria-label="إرسال السؤال">${I('send')}</button><button class="ic" data-go="voice" aria-label="السؤال بالصوت">${I('mic')}</button></div>
+</section>
+<div class="home-section-head"><div><h2>ماذا تريد أن تتعلم اليوم؟</h2><small>أدواتك التعليمية في مكان واحد</small></div></div>
+<div class="grid home-grid">${[['camera','camera','تصوير الصفحات','#3979d8'],['solve','check','حل الأسئلة','#219b78'],['lessons','book','شرح الدروس','#596bd5'],['quizzes','trophy','اختبارات ذكية','#d99a32'],['summary','doc','تلخيص الدروس','#3987b9'],['library','book','المكتبة والمقررات','#536c9d']].map(x=>`<button class="tile" data-go="${x[0]}"><i class="ti" style="background:${x[3]}">${I(x[1],26)}</i><span class="home-tile-label">${x[2]}</span><span class="home-tile-arrow">←</span></button>`).join('')}</div>
+<section class="home-progress card"><div class="home-progress-head"><div><small>إنجازك الدراسي</small><b>مستوى الطالب</b></div><strong>${avg()}<small>%</small></strong></div><div class="pb"><i style="width:${avg()}%"></i></div><p>استمر في التعلّم، كل خطوة تقرّبك من هدفك.</p></section>
+<div class="home-section-head"><div><h2>مهام اليوم</h2><small>خطوات صغيرة تصنع فرقاً</small></div></div>
+<div class="card home-tasks">${['حل اختبار واحد','اقرأ درساً جديداً','لخّص درساً'].map((x,i)=>`<label><input type="checkbox" style="width:auto" ${localStorage.getItem('task'+i+new Date().toDateString())?'checked':''} data-act="task" data-v="${i}"><span>${x}</span></label>`).join('')}</div>
+<div class="home-section-head"><div><h2>آخر الأنشطة</h2><small>تابع تقدّمك الأخير</small></div></div>
+${S.hist.slice(-3).reverse().map(x=>`<div class="card home-activity"><span>${esc(x.s)}</span><b>${x.pct}%</b><small>${esc(x.d)}</small></div>`).join('')||'<div class="card home-empty">لا توجد أنشطة بعد. ابدأ بأحد الاختصارات التعليمية أعلاه.</div>'}`}),
+
 search:()=>({h:H('البحث في المحتوى')+`<input id="sq" placeholder="ابحث عن درس..."><div id="sr"></div>`,i:()=>$('#sq').oninput=e=>{const q=e.target.value.trim();$('#sr').innerHTML=q?Object.entries(D).flatMap(([s,ls])=>ls.map((l,i)=>[s,i,l])).filter(x=>(x[2].t+x[2].s).includes(q)).map(x=>`<div class="card" data-act="open" data-s="${x[0]}" data-i="${x[1]}"><b>${x[2].t}</b> <small>${x[0]}</small></div>`).join('')||'<small>لا نتائج.</small>':''}}),
 camera:()=>({h:H('تصوير الصفحة')+`<div class="card" style="text-align:center;min-height:200px">${imgURL?`<img src="${imgURL}" style="max-width:100%;max-height:300px;border-radius:12px;transform:rotate(${rot}deg)">`:'<p style="padding:70px 0;color:var(--m)">لم تُختر صورة بعد</p>'}</div><input type="file" id="cam" accept="image/*" capture="environment" hidden><input type="file" id="gal" accept="image/*" hidden>
 <div class="row"><button class="btn" data-act="pick" data-v="cam">📷 كاميرا</button><button class="btn o" data-act="pick" data-v="gal">🖼️ المعرض</button></div>${imgURL?`<button class="btn o" data-act="rotate">⟳ تدوير</button><button class="btn g" data-act="analyze">تحليل الصفحة</button>`:''}<div id="out"></div>`,i:()=>['cam','gal'].forEach(id=>$('#'+id).onchange=e=>{const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/'))return toast('اختر ملف صورة','err');if(f.size>3.5e6)return toast('الصورة كبيرة (الحد 3.5MB)','err');imgFile=f;rot=0;imgURL=URL.createObjectURL(f);draw()})}),
