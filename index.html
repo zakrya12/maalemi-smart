@@ -97,7 +97,8 @@ try{
 'use strict';
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const S=Object.assign({country:'SA',user:null,theme:'light',font:16,grade:'',term:'',subj:[],hist:[],sums:[],saved:[],notif:true,api:''},(()=>{try{return JSON.parse(localStorage.getItem('ms'))}catch(e){return{}}})());
-const save=()=>{try{localStorage.setItem('ms',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('ms',JSON.stringify(S));window.dispatchEvent(new CustomEvent('ms-local-save'))}catch(e){}};
+window.__MAALEMI_STATE=S;
 function toast(m,k){const t=$('#toast');t.textContent=m;t.style.background=k==='err'?'var(--bad)':'var(--ok)';t.className='s';clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',2600)}
 const LOGO=`<svg viewBox="0 0 100 100" class="logo"><path d="M50 4 10 20l40 15 40-15z" fill="#FFC928"/><rect x="22" y="32" width="56" height="42" rx="19" fill="#fff"/><rect x="29" y="40" width="42" height="27" rx="13" fill="#321078"/><circle cx="41" cy="53" r="5" fill="#35e0ff"/><circle cx="59" cy="53" r="5" fill="#35e0ff"/><path d="M10 80q20-8 40 3 20-11 40-3v12q-20-8-40 3-20-11-40-3z" fill="#FFC928"/></svg>`;
 const CUR={SA:{c:'المملكة العربية السعودية',n:'المنهج السعودي',t:['الفصل الأول','الفصل الثاني','الفصل الثالث'],g:['الأول الابتدائي','الثاني الابتدائي','الثالث الابتدائي','الرابع الابتدائي','الخامس الابتدائي','السادس الابتدائي','الأول المتوسط','الثاني المتوسط','الثالث المتوسط','الأول الثانوي','الثاني الثانوي','الثالث الثانوي']},YE:{c:'الجمهورية اليمنية',n:'المنهج اليمني',t:['الفصل الأول','الفصل الثاني'],g:['الصف الأول أساسي','الصف الثاني أساسي','الصف الثالث أساسي','الصف الرابع أساسي','الصف الخامس أساسي','الصف السادس أساسي','الصف السابع أساسي','الصف الثامن أساسي','الصف التاسع أساسي','الأول الثانوي','الثاني الثانوي','الثالث الثانوي']}};
@@ -335,4 +336,92 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
 document.addEventListener('change',e=>{const a=e.target.closest('[data-act]');a&&a.type==='checkbox'&&A[a.dataset.act](a)});
 window.addEventListener('error',()=>toast('حدث خطأ غير متوقع','err'));
 draw();
-</script></body></html>
+</script>
+<script type="module">
+import {getApp} from 'https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js';
+import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.4/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc,onSnapshot,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js';
+
+const stateKeys=['country','theme','font','grade','term','subj','hist','sums','saved','notif','done','chats','ptype','phone'];
+const auth=getAuth(getApp());
+const db=getFirestore(getApp());
+let activeUid=null,ready=false,applying=false,timer=null,stopSnapshot=null,writeChain=Promise.resolve();
+
+function pickState(S){
+  const out={};
+  for(const k of stateKeys) if(S[k]!==undefined) out[k]=S[k];
+  return out;
+}
+function mergeInitial(local,cloud){
+  const out={...local};
+  for(const [k,v] of Object.entries(cloud||{})){
+    if(Array.isArray(v)) out[k]=[...new Map([...(Array.isArray(local[k])?local[k]:[]),...v].map(x=>[JSON.stringify(x),x])).values()];
+    else if(v&&typeof v==='object'&&!Array.isArray(v)) out[k]={...(local[k]&&typeof local[k]==='object'?local[k]:{}),...v};
+    else out[k]=v;
+  }
+  return out;
+}
+function applyState(data,merge=false){
+  const S=window.__MAALEMI_STATE;
+  if(!S||!data)return;
+  applying=true;
+  const next=merge?mergeInitial(pickState(S),data):data;
+  for(const k of stateKeys) if(Object.prototype.hasOwnProperty.call(next,k)) S[k]=next[k];
+  try{localStorage.setItem('ms',JSON.stringify(S))}catch(e){console.warn('Local cache update failed',e)}
+  applying=false;
+}
+function queueWrite(){
+  if(applying||!ready||!activeUid||auth.currentUser?.uid!==activeUid)return;
+  clearTimeout(timer);
+  timer=setTimeout(()=>{
+    const S=window.__MAALEMI_STATE;
+    if(!S||S.user?.uid!==activeUid)return;
+    const payload={ownerUid:activeUid,schemaVersion:1,state:pickState(S),updatedAt:serverTimestamp()};
+    if(JSON.stringify(payload.state).length>750000){console.warn('Firestore sync skipped: state is too large');return}
+    writeChain=writeChain.then(()=>setDoc(doc(db,'users',activeUid,'appData','main'),payload))
+      .catch(e=>console.warn('Firestore sync write failed',e));
+  },700);
+}
+window.addEventListener('ms-local-save',queueWrite);
+
+onAuthStateChanged(auth,async user=>{
+  ready=false;activeUid=null;clearTimeout(timer);
+  if(stopSnapshot){stopSnapshot();stopSnapshot=null}
+  if(!user||(!user.emailVerified&&!user.providerData.some(p=>p.providerId==='google.com')))return;
+  activeUid=user.uid;
+  const S=window.__MAALEMI_STATE;
+  if(!S)return;
+  try{
+    const ref=doc(db,'users',user.uid,'appData','main');
+    const snap=await getDoc(ref);
+    if(auth.currentUser?.uid!==user.uid)return;
+    if(snap.exists()){
+      const cloud=snap.data();
+      if(cloud.ownerUid!==user.uid||cloud.schemaVersion!==1)throw new Error('Cloud document ownership/schema mismatch');
+      applyState(cloud.state||{},true);
+      // Upload any local-only items preserved during the first merge.
+      ready=true;
+      queueWrite();
+    }else{
+      const payload={ownerUid:user.uid,schemaVersion:1,state:pickState(S),updatedAt:serverTimestamp()};
+      if(JSON.stringify(payload.state).length>750000)throw new Error('Local state exceeds Firestore document size guard');
+      await setDoc(ref,payload);
+      if(auth.currentUser?.uid!==user.uid)return;
+      ready=true;
+    }
+    stopSnapshot=onSnapshot(ref,ss=>{
+      if(!ss.exists()||auth.currentUser?.uid!==user.uid)return;
+      const cloud=ss.data();
+      if(cloud.ownerUid!==user.uid||cloud.schemaVersion!==1)return;
+      // Ignore our own acknowledgement when the local state already matches.
+      const S=window.__MAALEMI_STATE;
+      if(JSON.stringify(pickState(S))!==JSON.stringify(cloud.state||{}))applyState(cloud.state||{},false);
+    },e=>console.warn('Firestore sync listener failed',e));
+  }catch(e){
+    ready=false;
+    console.warn('Firestore sync initialization failed',e);
+    window.dispatchEvent(new CustomEvent('ms-sync-error',{detail:e.message}));
+  }
+});
+</script>
+</body></html>
