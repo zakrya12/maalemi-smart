@@ -1,3 +1,4 @@
+# Rebuild after refreshing Android signing secret.
 name: Build Android APK
 
 on:
