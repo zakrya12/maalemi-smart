@@ -671,6 +671,7 @@ saveProfile(){const n=val('pn').trim();if(n.length<2)return toast('أدخل ال
 });
 
 Object.assign(A,{
+back(){back()},
 chooseAvatar(){const el=$('#profilePhotoInput');if(el)el.click();else toast('افتح الملف الشخصي أولاً','err')},
 removeAvatar(){if(!S.profilePhoto)return toast('لا توجد صورة شخصية مخصصة');delete S.profilePhoto;save();draw();toast('تمت إزالة الصورة الشخصية')}
 });
