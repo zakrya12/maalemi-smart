@@ -459,7 +459,7 @@ async function firebaseAuthHeaders(){
 }
 // ===== طبقة الذكاء الاصطناعي: خادم خلفي آمن أو محتوى تجريبي =====
 async function ask(q){
- const B=apiBase();if(B){try{toast('جارٍ الاتصال بالمدرس الذكي... قد يستغرق الاتصال الأول دقيقة');const r=await fetch(B+'/ask',{method:'POST',headers:await firebaseAuthHeaders(),body:JSON.stringify({q,grade:S.grade,country:S.country,curriculum:cur0().n,history:chat.slice(-7,-1).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}))})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'HTTP '+r.status);if(typeof j.answer!=='string'||!j.answer.trim())throw new Error('الخادم لم يُرجع إجابة صالحة');return{t:j.answer.trim(),demo:0}}catch(e){toast('تعذّر الاتصال بالمدرس الذكي ('+(e.message||e)+')، ستظهر إجابة تدريبية محلية بوضوح','err')}}
+ const B=apiBase();if(B){try{toast('جارٍ الاتصال بالمدرس الذكي... قد يستغرق الاتصال الأول دقيقة');const r=await fetch(B+'/ask',{method:'POST',headers:await firebaseAuthHeaders(),body:JSON.stringify({q,grade:S.grade,country:S.country,curriculum:cur0().n,yemenRegion:S.yemenRegion||'ibb',curriculumEdition:S.curriculumEdition||'1448',history:chat.slice(-7,-1).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}))})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'HTTP '+r.status);if(typeof j.answer!=='string'||!j.answer.trim())throw new Error('الخادم لم يُرجع إجابة صالحة');return{t:j.answer.trim(),demo:0}}catch(e){toast('تعذّر الاتصال بالمدرس الذكي ('+(e.message||e)+')، ستظهر إجابة تدريبية محلية بوضوح','err')}}
  return{t:demo(q),demo:1}}
 function demo(q){
  const lin=q.replace(/\s/g,'').match(/^(-?\d*)x([+-]\d+)?=(-?\d+)$/);
