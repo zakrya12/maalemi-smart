@@ -220,6 +220,26 @@ nav .nav-more .nav-symbol svg{animation:navMenuSpin 7s ease-in-out infinite}
 @media(max-width:360px){.home-robot-art{flex-basis:84px;width:84px;height:84px}.home-robot-face{width:80px;height:80px}.home-robot-card{gap:9px;padding:11px}}
 @media(prefers-reduced-motion:reduce){.home-robot-face,.home-robot-orbit,.home-robot-spark{animation:none}}
 
+
+/* Home interactions: profile photo, assistant shortcut, animated learning icons, Android back */
+.ref-welcome{align-items:center;gap:12px}
+.ref-user-photo{flex:0 0 88px;width:88px;height:88px;padding:4px;border:2px solid #ffffffc9;border-radius:50%;background:linear-gradient(135deg,#fff,#6edcff);box-shadow:0 7px 22px #082d8050;cursor:pointer;animation:profile-ring 3s ease-in-out infinite}
+.ref-user-photo img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff}
+@keyframes profile-ring{0%,100%{box-shadow:0 0 0 0 #8de5ff55,0 7px 22px #082d8050}50%{box-shadow:0 0 0 7px #8de5ff22,0 9px 26px #082d8060}}
+.home-robot-card-featured{width:100%;display:flex;align-items:center;gap:14px;text-align:right;color:inherit;font:inherit;cursor:pointer;border:1px solid #8bdcff99;background:radial-gradient(circle at 12% 0,#ffffff55,transparent 42%),linear-gradient(135deg,#183a9b,#2864dc 65%,#08a6df);border-radius:24px;padding:14px;margin:12px 0;box-shadow:0 10px 26px #1455b533;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.home-robot-card-featured:active{transform:scale(.975);box-shadow:0 4px 12px #1455b533}
+.home-robot-art{position:relative;flex:0 0 92px;width:92px;height:92px;display:grid;place-items:center;border:1px solid #ffffff80;border-radius:50%;background:#ffffff20}
+.home-robot-face{width:76px;height:76px;object-fit:contain;position:relative;z-index:1;animation:robot-float 3s ease-in-out infinite,robot-glow 2.6s ease-in-out infinite alternate}
+.home-robot-orbit{position:absolute;inset:5px;border:1px dashed #a7f0ff;border-radius:50%;animation:home-orbit 9s linear infinite}
+.home-robot-spark{position:absolute;top:0;right:5px;color:#ffe27a;font-size:20px;animation:home-spark 1.8s ease-in-out infinite}
+@keyframes home-orbit{to{transform:rotate(360deg)}}@keyframes home-spark{0%,100%{transform:scale(.7) rotate(0);opacity:.65}50%{transform:scale(1.3) rotate(25deg);opacity:1}}
+.home-robot-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px;color:#fff}
+.home-robot-copy small{color:#d8f5ff;font-weight:800}.home-robot-copy b{font-size:1rem;line-height:1.6}.home-robot-copy p{font-size:.78rem;line-height:1.65;color:#effaff}.home-robot-copy em{font-style:normal;font-size:.72rem;font-weight:900;color:#ffdf72;margin-top:3px}
+.home-grid .tile .ti{animation:tile-float 2.8s ease-in-out infinite;transform-origin:50% 55%}
+.home-grid .tile:nth-child(2) .ti{animation-delay:.2s}.home-grid .tile:nth-child(3) .ti{animation-delay:.4s}.home-grid .tile:nth-child(4) .ti{animation-delay:.6s}.home-grid .tile:nth-child(5) .ti{animation-delay:.8s}.home-grid .tile:nth-child(6) .ti{animation-delay:1s}
+@keyframes tile-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-5deg)}}
+@media(max-width:360px){.home-robot-art{flex-basis:76px;width:76px;height:76px}.home-robot-face{width:64px;height:64px}.ref-user-photo{flex-basis:72px;width:72px;height:72px}.home-robot-copy b{font-size:.9rem}}
+@media(prefers-reduced-motion:reduce){.ref-user-photo,.home-robot-face,.home-robot-orbit,.home-robot-spark,.home-grid .tile .ti{animation:none!important}}
 </style><script>window.FIREBASE_CONFIG={apiKey:"AIzaSyB3TPU5ei142XpyEvcvGrRPOrd6ROQt-FU",authDomain:"maalemi-smart.firebaseapp.com",projectId:"maalemi-smart",storageBucket:"maalemi-smart.firebasestorage.app",messagingSenderId:"79237851379",appId:"1:79237851379:web:69ae6d57b5c928572aaf86"};/* ضع apiKey من إعدادات مشروع Firebase بين علامتي الاقتباس أعلاه */</script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js';
@@ -436,9 +456,10 @@ const fmt=t=>String(t).split('\n').map(l=>/^[\d\s xX+\-×÷=*\/().^]{3,}$/.test(
 let cur='splash',stack=[],Z=null,chat=[],imgURL='',rot=0,imgFile=null,sel={s:'الرياضيات',n:5},lsn={s:'الرياضيات',i:0};
 const NAV=[['home','home','الرئيسية'],['favs','star','المفضلة'],['howto','bulb','استخدم التطبيق'],['more','grid','المزيد']];
 const AUTH=['splash','welcome','signup','login'];
-function go(n){if(!S.user&&!AUTH.includes(n))n='welcome';if(n!==cur)stack.push(cur);cur=n;draw()}
-function back(){cur=stack.pop()||'home';draw()}
-function reset(n){stack=[];cur=n;draw()}
+function navState(){try{history.pushState({maalemi:true,screen:cur},'',location.pathname+location.search+'#'+cur)}catch(e){}}
+function go(n){if(!S.user&&!AUTH.includes(n))n='welcome';if(n!==cur){stack.push(cur);cur=n;navState()}draw()}
+function back(){if(stack.length){try{history.back();return}catch(e){}}cur='home';draw();navState()}
+function reset(n){stack=[];cur=n;try{history.replaceState({maalemi:true,screen:cur},'',location.pathname+location.search+'#'+cur);navState()}catch(e){}draw()}
 function draw(){const v=V[cur]();$('#app').innerHTML=`<div class="scr">${v.h}</div>`+(NAV.some(x=>x[0]===cur)?`<nav>${NAV.map(x=>`<button ${x[0]==='more'?'data-act="drawer"':'data-go="'+x[0]+'"'} class="${x[0]===cur?'on':''} ${x[0]==='more'?'nav-more':''}"><span class="nav-symbol">${I(x[1])}</span><small>${x[2]}</small></button>`).join('')}</nav>`:'')+(S.user&&!AUTH.includes(cur)?drawerHTML():'');
  document.documentElement.dataset.theme=S.theme;document.documentElement.style.fontSize=S.font+'px';v.i&&v.i();applyLang();const s=$('.scr');s&&(s.scrollTop=0)}
 const H=(t,nb)=>`<header>${nb?'':`<button class="ic" data-act="back">${I('back')}</button>`}<b>${t}</b></header>`;
@@ -542,8 +563,8 @@ Object.assign(V,{
 splash:()=>({h:`<div class="splash2"><img src="${ROBOT}" class="mas big" alt=""><h1 class="brand">معلّمي الذكي</h1><div class="en">Maalemi Smart</div><div class="rib"><span>رفيقك الذكي</span><span>نحو التفوق والنجاح</span></div><div class="ld"><i></i></div><small class="wh">جارٍ التحميل...</small></div>`,i:()=>setTimeout(()=>cur==='splash'&&reset(S.user?(S.grade?'home':'setup'):'welcome'),2400)}),
 welcome:()=>({h:`<div class="splash2"><img src="${ROBOT}" class="mas mid" alt=""><h1 class="brand">معلّمي الذكي</h1><p class="wh">مرحباً بك</p><div class="sheet"><button class="btn o gbtn" data-act="google"><b style="color:#4285f4">G</b> تسجيل الدخول عبر Google</button><div class="or">أو</div><button class="btn" data-go="login">${I('mail',20)} تسجيل الدخول بالبريد الإلكتروني</button><button class="btn o" data-go="signup">إنشاء حساب جديد</button><button class="lnk" data-act="forgot">نسيت كلمة المرور؟</button></div></div>`}),
   home:()=>({h:`<section class="ref-home-head"><div class="ref-brand">${LOGO}<b>معلّمي الذكي</b></div><div class="ref-home-actions"><button class="ic" data-go="notif" aria-label="الإشعارات">${I('bell')}</button><button class="ic" data-act="drawer" aria-label="القائمة">${I('menu')}</button></div></section>
-<section class="ref-welcome"><div class="ref-welcome-copy"><small>رفيقك الدراسي الذكي</small><h1>مرحباً بك<br>${esc(S.user.name)} 👋</h1><p>معاً نحو مستقبل أفضل، تعلّم وارتقِ كل يوم.</p><b class="ref-level">⭐ المستوى الذهبي</b></div><img src="${STUD}" alt="شخصية معلّمي الذكي" loading="eager"></section>
- <section class="home-robot-card home-robot-card-featured" aria-label="المساعد الذكي"><div class="home-robot-art"><span class="home-robot-orbit"></span><span class="home-robot-spark">✦</span><img src="${ROBOT}" class="home-robot-face" alt="وجه روبوت معلّمي الذكي المتحرك"></div><div class="home-robot-copy"><small>مساعدك الذكي جاهز</small><b>أهلاً بك، أنا معلّمك الذكي 🤖</b><p>اسألني عن دروسك، واكتشف أدوات التعلّم والاختبارات.</p></div></section>
+<section class="ref-welcome"><div class="ref-welcome-copy" data-go="profile"><small>رفيقك الدراسي الذكي</small><h1>مرحباً بك<br>${esc(S.user.name)} 👋</h1><p>معاً نحو مستقبل أفضل، تعلّم وارتقِ كل يوم.</p><b class="ref-level">⭐ المستوى الذهبي</b></div><button class="ref-user-photo" data-go="profile" aria-label="فتح ملفك الشخصي"><img src="${S.profilePhoto||STUD}" alt="صورتك الشخصية" loading="eager"></button></section>
+ <button class="home-robot-card home-robot-card-featured" data-go="tutor" type="button" aria-label="افتح معلّمي الذكي واسأله مباشرة"><span class="home-robot-art"><span class="home-robot-orbit"></span><span class="home-robot-spark">✦</span><img src="${ROBOT}" class="home-robot-face" alt="وجه روبوت معلّمي الذكي المتحرك"></span><span class="home-robot-copy"><small>مساعدك الذكي جاهز</small><b>أهلاً بك، أنا معلّمك الذكي 🤖</b><p>اسألني عن دروسك، واكتشف أدوات التعلّم والاختبارات.</p><em>اضغط هنا لبدء سؤالك الآن ←</em></span></button>
  <section class="ref-mini-stats" aria-label="ملخص تقدمك"><div><span class="mini-stat-icon">☆</span><b>${avg()}٪</b><small>مستوى الإنجاز</small></div><div><span class="mini-stat-icon">🏆</span><b>${wins()}</b><small>إنجازاتك</small></div><div><span class="mini-stat-icon">★</span><b>${S.saved.length}</b><small>المفضلة</small></div></section>
 <section class="ref-progress card"><div><small>مستواك الحالي</small><b>إنجازك الدراسي</b></div><strong>${avg()}%</strong><div class="ref-progress-track"><i style="width:${avg()}%"></i></div><span>استمر، أنت تقترب من هدفك!</span></section>
 <div class="home-section-head"><div><h2>أدواتك التعليمية</h2><small>كل ما تحتاجه للتعلّم في مكان واحد</small></div><small>اكتشف المزيد</small></div>
@@ -684,6 +705,16 @@ document.addEventListener('change',e=>{const a=e.target.closest('[data-act]');a&
 window.addEventListener('ms-sync-error',e=>toast('تعذرت مزامنة البيانات السحابية: '+String(e.detail||'تحقق من إعدادات Firestore'),'err'));
 window.addEventListener('error',()=>toast('حدث خطأ غير متوقع','err'));
 draw();
+// Keep Android system back inside the app; navigate back through the app stack.
+(function(){
+  try{history.replaceState({maalemi:true,screen:cur},'',location.pathname+location.search+'#'+cur);history.pushState({maalemi:true,screen:cur},'',location.pathname+location.search+'#'+cur)}catch(e){}
+  window.addEventListener('popstate',function(){
+    if(stack.length){cur=stack.pop();draw()}
+    else if(cur!=='home'){cur='home';draw()}
+    try{history.pushState({maalemi:true,screen:cur},'',location.pathname+location.search+'#'+cur)}catch(e){}
+  });
+})();
+
 </script>
 <script type="module">
 import {getApp} from 'https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js';
