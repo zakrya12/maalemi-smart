@@ -742,7 +742,7 @@ import {getApp} from 'https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.4/firebase-auth.js';
 import {getFirestore,doc,getDoc,setDoc,onSnapshot,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js';
 
-const stateKeys=['country','theme','font','grade','term','subj','hist','sums','saved','notif','done','chats','ptype','phone','studyTasks','flashcards'];
+const stateKeys=['country','theme','font','grade','term','subj','hist','sums','saved','notif','done','chats','ptype','phone','profilePhoto','studyTasks','flashcards'];
 const auth=getAuth(getApp());
 const db=getFirestore(getApp());
 let activeUid=null,ready=false,applying=false,timer=null,stopSnapshot=null,writeChain=Promise.resolve();
