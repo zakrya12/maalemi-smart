@@ -1,0 +1,45 @@
+name: Deploy Firestore security rules
+
+on:
+  push:
+    branches:
+      - redesign-model-1-blue-white
+    paths:
+      - 'firestore.rules'
+      - 'firebase.json'
+      - '.firebaserc'
+      - '.github/workflows/deploy-firestore-rules.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check Firebase deployment credential
+        id: credential
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Firestore rules were validated in the repository but not deployed. Add FIREBASE_SERVICE_ACCOUNT_JSON as a GitHub Actions secret with a Firebase service account that can deploy Firestore rules."
+          fi
+      - name: Install Firebase CLI
+        if: steps.credential.outputs.available == 'true'
+        run: npm install --global firebase-tools
+      - name: Authenticate Firebase CLI
+        if: steps.credential.outputs.available == 'true'
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
+      - name: Deploy Firestore rules
+        if: steps.credential.outputs.available == 'true'
+        run: firebase deploy --only firestore:rules --project maalemi-smart --non-interactive
