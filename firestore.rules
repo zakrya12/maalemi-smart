@@ -20,7 +20,7 @@ service cloud.firestore {
                               'subj', 'hist', 'sums', 'saved', 'notif',
                               'done', 'chats', 'ptype', 'phone',
                               'profilePhoto', 'studyTasks', 'flashcards',
-                              'offlineLessons', 'examHistory',
+                              'offlineLessons', 'examHistory', 'studyPacks',
                               'yemenRegion', 'curriculumEdition'
                             ])
                             && request.resource.data.state.get('studyTasks', []) is list
@@ -31,6 +31,8 @@ service cloud.firestore {
                             && request.resource.data.state.get('offlineLessons', []).size() <= 100
                             && request.resource.data.state.get('examHistory', []) is list
                             && request.resource.data.state.get('examHistory', []).size() <= 1000
+                            && request.resource.data.state.get('studyPacks', []) is list
+                            && request.resource.data.state.get('studyPacks', []).size() <= 20
                             && (!('yemenRegion' in request.resource.data.state) ||
                                 request.resource.data.state.yemenRegion in ['ibb', 'sanaa', 'aden'])
                             && (!('curriculumEdition' in request.resource.data.state) ||
