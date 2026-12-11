@@ -8,6 +8,7 @@ on:
       - android-apk-ci
       - redesign/home-phase-1
       - redesign/reference-image-phase2
+      - redesign-model-1-blue-white
   pull_request:
     branches:
       - main
@@ -72,6 +73,59 @@ jobs:
 
       - name: Sync Android project
         run: npx cap sync android
+
+      - name: Generate branded Android launcher icons
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFilter
+          import math
+          root = Path("android/app/src/main/res")
+          size = 512
+          im = Image.new("RGB", (size, size))
+          px = im.load()
+          for y in range(size):
+              for x in range(size):
+                  t = y / (size - 1)
+                  glow = max(0, 1 - math.sqrt((x-150)**2 + (y-100)**2)/520)
+                  px[x,y] = (int(4+12*glow), int(43+72*glow-18*t), int(112+112*glow-12*t))
+          d = ImageDraw.Draw(im)
+          # luminous orbit
+          d.ellipse((42,42,470,470), outline=(53,195,255), width=9)
+          d.ellipse((62,62,450,450), outline=(255,202,75), width=4)
+          # robot head
+          d.rounded_rectangle((112,118,400,340), radius=78, fill=(246,251,255), outline=(52,178,255), width=12)
+          d.rounded_rectangle((145,153,367,300), radius=55, fill=(5,20,57), outline=(21,91,190), width=7)
+          # expressive cyan eyes and smile
+          d.ellipse((195,205,229,239), fill=(51,220,255))
+          d.ellipse((283,205,317,239), fill=(51,220,255))
+          d.arc((224,220,290,278), start=15, end=165, fill=(58,225,255), width=9)
+          # graduation cap
+          d.polygon([(92,132),(256,55),(420,132),(256,195)], fill=(7,28,77), outline=(255,197,66))
+          d.polygon([(256,55),(420,132),(256,158),(92,132)], fill=(12,49,115), outline=(255,204,75))
+          d.line((404,132,404,204), fill=(255,195,54), width=8)
+          d.ellipse((390,196,418,224), fill=(255,195,54))
+          # open book
+          d.polygon([(112,378),(250,400),(250,462),(112,438)], fill=(255,255,255), outline=(60,184,255))
+          d.polygon([(250,400),(400,378),(400,438),(250,462)], fill=(224,241,255), outline=(60,184,255))
+          d.line((250,400,250,462), fill=(8,81,175), width=7)
+          for yy in (408,422,436):
+              d.line((138,yy,225,yy+10), fill=(45,128,218), width=4)
+              d.line((276,yy+10,370,yy), fill=(45,128,218), width=4)
+          # gold learning spark
+          d.ellipse((420,264,452,296), fill=(255,205,74))
+          d.ellipse((429,273,443,287), fill=(255,246,190))
+          im = im.resize((432,432), Image.Resampling.LANCZOS)
+          for density, dim in [("mdpi",48),("hdpi",72),("xhdpi",96),("xxhdpi",144),("xxxhdpi",192)]:
+              folder=root/f"mipmap-{density}"
+              folder.mkdir(parents=True,exist_ok=True)
+              icon=im.resize((dim,dim),Image.Resampling.LANCZOS)
+              icon.save(folder/"ic_launcher.png",optimize=True)
+              icon.save(folder/"ic_launcher_round.png",optimize=True)
+              icon.save(folder/"ic_launcher_foreground.png",optimize=True)
+          print("Generated royal-blue robot launcher icons for all Android densities.")
+          PY
 
       - name: Restore release signing key
         id: signing
@@ -151,6 +205,15 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: maalemi-smart-signed-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload release APK when generated
+        if: always() && hashFiles('android/app/build/outputs/apk/release/app-release.apk') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: maalemi-smart-release-apk-final
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
